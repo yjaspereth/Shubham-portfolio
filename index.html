@@ -37,18 +37,32 @@
   </div>
   <div class="hero-figure">
     <img src="assets/shubham-hero.png" alt="Shubham Jha" class="hero-img" />
-    <!-- tools orbit: a slow tilted ring; logos pass behind the photo and come round in front -->
-    <div class="orb" id="orb" aria-hidden="true">
-      <svg class="orb-ring back" id="orbBack"></svg>
-      <svg class="orb-ring front" id="orbFront"></svg>
-      <span class="orb-i"><img src="assets/logos/claude.png" alt="" /><span>Claude</span></span>
-      <span class="orb-i"><img src="assets/logos/codex.png" alt="" /><span>Codex</span></span>
-      <span class="orb-i"><img src="assets/logos/gcloud.png" alt="" /><span>Google Cloud</span></span>
-      <span class="orb-i"><img src="assets/logos/github.png" alt="" /><span>GitHub</span></span>
-      <span class="orb-i"><img src="assets/logos/bitcoin.png" alt="" /><span>Bitcoin</span></span>
-      <span class="orb-i"><img src="assets/logos/video.png" alt="" /><span>Video editing</span></span>
-      <span class="orb-i"><img src="assets/logos/capcut.png" alt="" /><span>CapCut</span></span>
-      <p class="orb-note" id="orbNote"><svg viewBox="0 0 60 40"><path d="M56 34 C40 34 22 28 10 10 M10 10 l1 10 M10 10 l9 3"/></svg>tools I build with</p>
+  </div>
+  <!-- tools stack: a folder icon that pops open into the full list of tools -->
+  <div class="stk" id="stk">
+    <button class="stk-btn" id="stkBtn" type="button" aria-expanded="false" aria-controls="stkPanel">
+      <span class="stk-mini" aria-hidden="true"><img src="assets/logos/claude.png" alt="" /><img src="assets/logos/codex.png" alt="" /><img src="assets/logos/antigravity.png" alt="" /><img src="assets/logos/hermes.png" alt="" /><img src="assets/logos/vscode.png" alt="" /><img src="assets/logos/github.png" alt="" /><img src="assets/logos/supabase.png" alt="" /><img src="assets/logos/gcloud.png" alt="" /><img src="assets/logos/cloudflare.png" alt="" /></span>
+      <span class="stk-lbl"><b>My stack</b><span class="stk-hint">peek inside ↑</span></span>
+      <span class="sr-only">Open the tools I build with</span>
+    </button>
+    <div class="stk-panel" id="stkPanel" aria-label="Tools I build with">
+      <p class="stk-top"><strong>My stack</strong><span>in daily use</span></p>
+      <ul class="stk-grid">
+        <li class="stk-i" style="--k:0"><img src="assets/logos/claude.png" alt="" />Claude</li>
+        <li class="stk-i" style="--k:1"><img src="assets/logos/codex.png" alt="" />Codex</li>
+        <li class="stk-i" style="--k:2"><img src="assets/logos/antigravity.png" alt="" />Antigravity</li>
+        <li class="stk-i" style="--k:3"><img src="assets/logos/hermes.png" alt="" />Hermes</li>
+        <li class="stk-i" style="--k:4"><img src="assets/logos/vscode.png" alt="" />VS Code</li>
+        <li class="stk-i" style="--k:5"><img src="assets/logos/github.png" alt="" />GitHub</li>
+        <li class="stk-i" style="--k:6"><img src="assets/logos/supabase.png" alt="" />Supabase</li>
+        <li class="stk-i" style="--k:7"><img src="assets/logos/gcloud.png" alt="" />Google Cloud</li>
+        <li class="stk-i" style="--k:8"><img src="assets/logos/cloudflare.png" alt="" />Cloudflare</li>
+        <li class="stk-i" style="--k:9"><img src="assets/logos/hostinger.png" alt="" />Hostinger</li>
+        <li class="stk-i" style="--k:10"><img src="assets/logos/video.png" alt="" />Video editing</li>
+        <li class="stk-i" style="--k:11"><img src="assets/logos/capcut.png" alt="" />CapCut</li>
+        <li class="stk-i" style="--k:12"><img src="assets/logos/seo.png" alt="" />SEO</li>
+        <li class="stk-i" style="--k:13"><img src="assets/logos/bitcoin.png" alt="" />Bitcoin</li>
+      </ul>
     </div>
   </div>
   <div class="hero-fade"></div>

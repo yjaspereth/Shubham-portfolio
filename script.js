@@ -401,54 +401,29 @@
   const bgSections = $$('[data-bg]');
   const heroName = $('.hero-name'), heroImg = $('.hero-img');
 
-  /* ---------- Hero: tools orbit ---------- */
-  // logos ride a slow tilted ellipse round the photo: in front on the near half, behind it on the far half
-  const orb = $('#orb'), orbIs = $$('.orb-i'), orbBack = $('#orbBack'), orbFront = $('#orbFront'), orbNote = $('#orbNote'), heroFig = $('.hero-figure');
-  const ORB_LAP = 50000; // ms per full turn
-  let oG = null, oAng = 0.5, oSpd = 1, oHover = false, oLast = performance.now();
-  const oT0 = oLast;
-  const oPos = a => {
-    const { cx, cy, rx, ry, t } = oG, x = rx * Math.cos(a), y = ry * Math.sin(a);
-    return [cx + x * Math.cos(t) - y * Math.sin(t), cy + x * Math.sin(t) + y * Math.cos(t)];
+  /* ---------- Hero: tools stack ---------- */
+  // a folder icon that pops open into every tool with its name: hover on a mouse, tap on touch
+  const stk = $('#stk'), stkBtn = $('#stkBtn'), stkPanel = $('#stkPanel'), stkHero = stk.closest('.hero');
+  let stkT;
+  setTimeout(() => stk.classList.add('on'), 600);
+  const stkOpen = open => {
+    clearTimeout(stkT);
+    if (open) {   // keep the open panel inside the hero
+      const h = stkHero.getBoundingClientRect(), b = stk.getBoundingClientRect(), w = stkPanel.offsetWidth, ht = stkPanel.offsetHeight;
+      const cx = b.left + b.width / 2 - h.left, cy = b.top + b.height / 2 - h.top, m = 12;
+      stkPanel.style.setProperty('--dx', (clamp(cx, m + w / 2, h.width - m - w / 2) - cx) + 'px');
+      stkPanel.style.setProperty('--dy', (clamp(cy, 90 + ht / 2, h.height - m - ht / 2) - cy) + 'px');
+    }
+    stk.classList.toggle('open', open);
+    stkBtn.setAttribute('aria-expanded', open);
   };
-  const orbFit = () => {
-    const cs = getComputedStyle(orb), v = k => parseFloat(cs.getPropertyValue(k));
-    const W = heroFig.offsetWidth, H = heroFig.offsetHeight;
-    if (!W || !H) return;
-    oG = { cx: W * v('--ocx'), cy: H * v('--ocy'), rx: W * v('--orx'), ry: W * v('--ory'), t: v('--otilt') * Math.PI / 180 };
-    const { cx, cy, rx, ry } = oG, deg = v('--otilt');
-    const arc = sweep => `<path transform="rotate(${deg} ${cx.toFixed(1)} ${cy.toFixed(1)})" d="M${(cx - rx).toFixed(1)} ${cy.toFixed(1)} A${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 ${sweep} ${(cx + rx).toFixed(1)} ${cy.toFixed(1)}"/>`;
-    orbBack.innerHTML = arc(1); orbFront.innerHTML = arc(0);
-    const [nx, ny] = oPos(0.45);
-    orbNote.style.left = (nx + 24).toFixed(0) + 'px'; orbNote.style.top = (ny + 26).toFixed(0) + 'px';
-    orbNote.classList.add('on');
-  };
-  orbFit(); addEventListener('resize', orbFit);
-  if (!heroImg.complete) heroImg.addEventListener('load', orbFit);
-  orbIs.forEach(el => {
-    el.addEventListener('mouseenter', () => oHover = true);
-    el.addEventListener('mouseleave', () => oHover = false);
-  });
-  const orbTick = now => {
-    requestAnimationFrame(orbTick);
-    const dt = Math.min(64, now - oLast); oLast = now;
-    if (!oG || scrollY > innerHeight * 1.3) return;
-    // hovering a logo eases the ring to a stop so its name can be read
-    oSpd += ((oHover ? 0 : 1) - oSpd) * Math.min(1, dt / 220);
-    if (oHover && oSpd < 0.01) oSpd = 0;
-    if (!reduce) oAng += dt * oSpd * Math.PI * 2 / ORB_LAP;
-    const shift = Math.min(scrollY, innerHeight * 1.2) * 0.08; // follows the photo's scroll parallax
-    orbIs.forEach((el, i) => {
-      const a = oAng + i * Math.PI * 2 / orbIs.length, s = Math.sin(a), [x, y] = oPos(a);
-      const k = reduce ? 1 : clamp((now - oT0 - 500 - i * 150) / 750);
-      const pop = 1 + 2.70158 * Math.pow(k - 1, 3) + 1.70158 * Math.pow(k - 1, 2); // ease-out-back entrance
-      const sc = (0.7 + 0.3 * (s + 1) / 2) * pop;
-      el.style.transform = `translate(${x.toFixed(1)}px, ${(y + shift).toFixed(1)}px) scale(${sc.toFixed(3)})`;
-      el.style.zIndex = s > 0 ? 3 : 1;
-    });
-    orbBack.style.transform = orbFront.style.transform = orbNote.style.translate = `0 ${shift.toFixed(1)}px`;
-  };
-  requestAnimationFrame(orbTick);
+  if (matchMedia('(hover: hover)').matches) {
+    stk.addEventListener('mouseenter', () => stkOpen(true));
+    stk.addEventListener('mouseleave', () => { stkT = setTimeout(() => stkOpen(false), 280); });
+  }
+  stkBtn.addEventListener('click', () => stkOpen(!stk.classList.contains('open')));
+  document.addEventListener('click', ev => { if (stk.classList.contains('open') && !stk.contains(ev.target)) stkOpen(false); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && stk.classList.contains('open')) { stkOpen(false); stkBtn.focus(); } });
   const archive = $('.archive'), arNow = $('#arNow');
   const toolkit = $('#toolkit');
   const beyond = $('.beyond'), btA = $('.bt-a'), btB = $('.bt-b');
