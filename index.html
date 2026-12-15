@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=20261215c" />
+<link rel="stylesheet" href="style.css?v=20261215k" />
 </head>
 <body>
 
@@ -71,11 +71,19 @@
 <!-- ============ INTRO PARAGRAPH (word reveal) ============ -->
 <section class="intro" id="intro" data-bg="#ffffff">
   <div class="intro-sticky">
-    <p class="intro-eyebrow"><span class="line"></span><span class="dot"></span>Who I Am<span class="line"></span></p>
-    <p class="word-reveal" id="introText">I combine <span class="kw">creative technology</span> <span class="ico"><img src="assets/logos/claude.png" alt="" /></span> with <span class="kw">business understanding</span> to build <span class="kw">websites,</span> digital experiences and <span class="kw">stories</span> that people remember. From <span class="kw">code</span> <span class="ico"><img src="assets/logos/codex.png" alt="" /></span> and UI/UX to <span class="kw">video,</span> <span class="ico"><img src="assets/logos/video.png" alt="" /></span> SEO and <span class="kw">startup execution,</span> my work focuses on clarity, purpose and <span class="kw">real results</span> for the brands I work with.</p>
-    <div class="intro-foot" id="introFoot">
-      <a href="#about" class="btn btn-dark">More About Me <span class="arrow">↗</span></a>
-      <span class="intro-meta">B.Com Finance · Web3 Researcher · Founder @ NoobLab</span>
+    <div class="in-grid">
+      <div class="in-side">
+        <p class="intro-eyebrow"><span class="dot"></span>About<span class="line"></span></p>
+        <h2 class="in-title"><span>Who</span><span class="in-fill">I am<i>.</i></span></h2>
+        <p class="in-note">in one paragraph <svg viewBox="0 0 60 30" fill="none"><path d="M4 6 C 20 4, 40 8, 52 22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M42 22 L 53 23 L 54 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+      </div>
+      <div class="in-copy">
+        <p class="word-reveal" id="introText">I combine <span class="kw">creative technology</span> <span class="ico"><img src="assets/logos/claude.png" alt="" /></span> with <span class="kw">business understanding</span> to build <span class="kw">websites,</span> digital experiences and <span class="kw">stories</span> that people remember. From <span class="kw">code</span> <span class="ico"><img src="assets/logos/codex.png" alt="" /></span> and UI/UX to <span class="kw">video,</span> <span class="ico"><img src="assets/logos/video.png" alt="" /></span> SEO and <span class="kw">startup execution,</span> my work focuses on clarity, purpose and <span class="kw">real results</span> for the brands I work with.</p>
+        <div class="intro-foot" id="introFoot">
+          <a href="#about" class="btn btn-dark">More About Me <span class="arrow">↗</span></a>
+          <span class="intro-meta"><span>B.Com Finance</span><span>Web3 Researcher</span><span>Founder @ NoobLab</span></span>
+        </div>
+      </div>
     </div>
     <div class="intro-progress"><span id="introBar"></span></div>
   </div>
@@ -406,12 +414,19 @@
       <div class="bx-pal" aria-hidden="true"><i style="--c:#17120d"></i><i style="--c:#ff6a13"></i><i style="--c:#f3c79e"></i><i style="--c:#8fab98"></i><b>Aa</b></div>
       <ul class="bx-stk"><li style="--r:-4deg">UI/UX Exploration</li><li style="--r:3deg">Branding</li><li style="--r:-2deg">Social Media Design</li><li style="--r:4deg">Visual Storytelling</li></ul>
     </article>
-    <article class="bx-t bx-xp bx-bp">
-      <a href="https://brightpetals.in" target="_blank" rel="noopener" aria-label="Bright Petals: open brightpetals.in">
+    <article class="bx-t bx-xp bx-bp" id="bxClients">
+      <!-- client projects take turns every few seconds -->
+      <a class="bx-sl on" href="https://brightpetals.in" target="_blank" rel="noopener" aria-label="Bright Petals: open brightpetals.in">
         <span class="bx-k">Client work</span>
         <h3>Bright Petals</h3><p>Website, SEO &amp; digital presence</p>
         <span class="bx-shot"><img src="assets/projects/brightpetals.jpg" alt="" loading="lazy" /></span>
       </a>
+      <a class="bx-sl bx-sp" href="https://sparshamautismclinic.xyz" target="_blank" rel="noopener" aria-label="Sparsham: open sparshamautismclinic.xyz" tabindex="-1">
+        <span class="bx-k">Client work</span>
+        <h3>Sparsham</h3><p>Website, SEO &amp; digital presence</p>
+        <span class="bx-shot"><img src="assets/projects/sparsham.jpg" alt="" loading="lazy" /></span>
+      </a>
+      <span class="bx-dots" aria-label="Client projects"><button type="button" class="on" aria-label="Show Bright Petals"><i></i></button><button type="button" aria-label="Show Sparsham"><i></i></button></span>
     </article>
     <article class="bx-t bx-cre">
       <header><em>03</em><h4>Creative</h4><small>4 skills</small><span class="bx-rec"><i></i>REC</span></header>
@@ -595,6 +610,6 @@
   </div>
 </footer>
 
-<script src="script.js?v=20261215d"></script>
+<script src="script.js?v=20261215h"></script>
 </body>
 </html>

@@ -165,6 +165,25 @@
   // bento tiles play their little animations once they come on screen
   new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); o.disconnect(); } }), { threshold: .2 }).observe($('#lxBento'));
 
+  // client work tile: the projects take turns every few seconds (only while on screen; hover pauses)
+  {
+    const box = $('#bxClients'), sl = $$('.bx-sl', box), dots = $$('.bx-dots button', box);
+    let cur = 0, timer = null, seen = false, held = false;
+    const show = n => {
+      cur = (n + sl.length) % sl.length;
+      sl.forEach((s, i) => { s.classList.toggle('on', i === cur); s.tabIndex = i === cur ? 0 : -1; });
+      dots.forEach((d, i) => d.classList.toggle('on', i === cur));
+    };
+    const run = () => { clearInterval(timer); timer = null; if (seen && !held && !document.hidden) timer = setInterval(() => show(cur + 1), 3500); };
+    dots.forEach((d, i) => d.addEventListener('click', () => { show(i); run(); }));
+    box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { held = true; run(); } });
+    box.addEventListener('pointerleave', () => { held = false; run(); });
+    box.addEventListener('focusin', () => { held = true; run(); });
+    box.addEventListener('focusout', () => { held = false; run(); });
+    document.addEventListener('visibilitychange', run);
+    new IntersectionObserver(es => { seen = es[0].isIntersecting; run(); }, { threshold: .3 }).observe(box);
+  }
+
   /* ---------- Work grid (tabs) ---------- */
   const work = [
     { cat: 'client', title: 'Bright Petals', tag: 'Client Project · Delivered', cover: 'linear-gradient(135deg,#ff9ec4,#7b4fd6)', glyph: '✿',
@@ -516,7 +535,7 @@
       if (r.top <= mid && r.bottom > mid) { document.body.style.backgroundColor = s.dataset.bg; break; }
     }
 
-    if (reduce) { words.forEach(w => w.classList.add('on')); introFoot.classList.add('show'); introBar.style.width = '100%'; return; }
+    if (reduce) { words.forEach(w => w.classList.add('on')); introFoot.classList.add('show'); introBar.style.width = '100%'; introSec.style.setProperty('--ip', 1); return; }
 
     // hero parallax
     if (y < vh * 1.2) {
@@ -531,6 +550,7 @@
     words.forEach((w, i) => w.classList.toggle('on', i < on));
     introFoot.classList.toggle('show', ip > 0.8);
     introBar.style.width = (ip * 100).toFixed(1) + '%';
+    introSec.style.setProperty('--ip', clamp(ip / 0.8).toFixed(3));
 
 
     // services: the scroll position picks the service; the rail fills as you go
@@ -550,8 +570,9 @@
       const ap = progress(archive), t = ap * (AN - 1);
       const k = Math.floor(t), f = t - k, g = clamp((f - 0.2) / 0.6);
       const target = Math.min(AN - 1, k + g * g * (3 - 2 * g));
+      // eased, with a speed limit so a fast swipe still shows every file on its way
       if (arCam === null || reduce || Math.abs(target - arCam) > 3) arCam = target;
-      else arCam += (target - arCam) * 0.12;
+      else arCam += clamp((target - arCam) * 0.1, -0.045, 0.045);
       if (Math.abs(target - arCam) < 0.0008) arCam = target; else req();
       arTrack.style.transform = `translate3d(${(-arCam * arStep).toFixed(1)}px,0,0)`;
       arFiles.forEach((el, i) => {
