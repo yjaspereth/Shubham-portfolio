@@ -70,18 +70,19 @@ a:hover .arrow,button:hover .arrow{transform:translate(2px,-2px) rotate(0deg)}
 .hero-figure{position:absolute;left:50%;bottom:0;transform:translateX(-46%);width:min(40vw,46vh,560px);z-index:2}
 .hero-img{width:188.6%;max-width:none;margin-left:-66%;height:auto;position:relative;z-index:2;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff);
   -webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 98%),linear-gradient(to right,transparent 6%,#000 27%);mask-image:linear-gradient(to bottom,#000 70%,transparent 98%),linear-gradient(to right,transparent 6%,#000 27%);-webkit-mask-composite:source-in;mask-composite:intersect}
-/* floating 3D logo badges */
-.badge{position:absolute;z-index:3;will-change:transform}
-.badge .bob{animation:bob 5s ease-in-out infinite}
-.badge img{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 18px rgba(60,35,10,.25))}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-.badge.b1{width:88px;left:-22%;top:26%}
-.badge.b2{width:80px;right:-12%;top:12%}
-.badge.b3{width:82px;right:-28%;top:44%}
-.badge.b4{width:80px;left:-16%;top:4%}
-.badge.b5{width:84px;left:-28%;bottom:26%}
-.badge.b6{width:86px;right:-18%;bottom:12%}
-.badge.b2 .bob{animation-delay:-1s}.badge.b3 .bob{animation-delay:-2.4s}.badge.b5 .bob{animation-delay:-.6s}.badge.b6 .bob{animation-delay:-3.6s}.badge.b4 .bob{animation-delay:-1.8s}
+/* tools orbit around the hero photo */
+.orb{--ocx:.54;--ocy:.41;--orx:.82;--ory:.2;--otilt:-7;--os:78px;position:absolute;inset:0;pointer-events:none}
+.orb-ring{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.orb-ring.back{z-index:1}.orb-ring.front{z-index:3}
+.orb-ring path{fill:none;stroke:rgba(80,58,36,.4);stroke-width:1.6;stroke-dasharray:1.5 7;stroke-linecap:round}
+.orb-i{position:absolute;left:0;top:0;width:var(--os);height:var(--os);margin:calc(var(--os) / -2) 0 0 calc(var(--os) / -2);pointer-events:auto;transform:scale(0);will-change:transform}
+.orb-i img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 14px rgba(60,35,10,.28));transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.orb-i:hover img{transform:scale(1.18) rotate(-6deg)}
+.orb-i>span{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);white-space:nowrap;font-size:.68rem;font-weight:600;letter-spacing:.02em;padding:.35em .8em;border-radius:999px;background:#17120d;color:#fff;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.orb-i:hover>span{opacity:1;transform:translate(-50%,10px)}
+.orb-note{position:absolute;left:0;top:0;z-index:4;display:flex;align-items:flex-start;gap:4px;font-family:'Caveat',cursive;font-size:1.55rem;line-height:1;color:#6f6458;white-space:nowrap;transform:rotate(-5deg);opacity:0;transition:opacity 1s 1.6s}
+.orb-note.on{opacity:1}
+.orb-note svg{width:44px;height:30px;margin-top:-18px;fill:none;stroke:#8a7d6e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hero-fade{position:absolute;inset:auto 0 0 0;height:18vh;background:linear-gradient(to bottom,transparent,#fff);z-index:5;pointer-events:none;opacity:.0}
 
 
@@ -944,12 +945,8 @@ a:hover .arrow,button:hover .arrow{transform:translate(2px,-2px) rotate(0deg)}
   .hero-intro .roles{margin-top:.55rem;font-size:.78rem}
   .hero-intro{top:auto;bottom:4vh;left:5vw;background:rgba(236,227,214,.85);padding:.8rem 1rem;border-radius:12px;backdrop-filter:blur(6px)}
   .hero-figure{width:82vw;transform:translateX(-50%)}
-  .badge.b1{width:46px;left:-2%;top:24%}
-  .badge.b2{width:42px;right:-2%;top:10%}
-  .badge.b3{width:44px;right:-4%;top:40%}
-  .badge.b4{width:42px;left:-2%;top:4%}
-  .badge.b5{width:44px;left:-4%;bottom:36%}
-  .badge.b6{width:44px;right:0;bottom:34%}
+  .orb{--ocx:.5;--ocy:.38;--orx:.5;--ory:.14;--otilt:-6;--os:50px}
+  .orb-note{display:none}
   .sx-sticky{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:start;gap:2.4vh;padding:9vh 5vw 2vh}
   .sx-stage{order:-1}
   .sx-card{max-width:none;border-radius:20px}
@@ -1064,13 +1061,8 @@ a:hover .arrow,button:hover .arrow{transform:translate(2px,-2px) rotate(0deg)}
   .hero-intro .hello-sub{font-size:.76rem}
   .hero-figure{width:min(40vw,46vh,700px);bottom:-7vh}
   .hero-img{-webkit-mask-image:linear-gradient(to bottom,#000 58%,transparent 86%),linear-gradient(to right,transparent 6%,#000 27%);mask-image:linear-gradient(to bottom,#000 58%,transparent 86%),linear-gradient(to right,transparent 6%,#000 27%);-webkit-mask-composite:source-in;mask-composite:intersect}
-  .badge.b1{width:110px}
-  .badge.b2{width:100px}
-  .badge.b3{width:102px}
-  .badge.b5{width:105px}
-  .badge.b6{width:108px}
-  .badge.b4{width:100px}
   .word-reveal{max-width:1225px}
   .foot-top{max-width:1500px}
   .vf-text p{max-width:525px}
 }
+@media (prefers-reduced-motion:reduce){.orb-note{transition:none}}

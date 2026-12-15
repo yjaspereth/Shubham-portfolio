@@ -36,13 +36,19 @@
     <p class="hello-sub">I Build Digital Experiences.<br/>And Tell Stories That Get Noticed.</p>
   </div>
   <div class="hero-figure">
-    <div class="badge b2" data-float="-0.2"><div class="bob"><img src="assets/logos/codex.png" alt="Codex" /></div></div>
     <img src="assets/shubham-hero.png" alt="Shubham Jha" class="hero-img" />
-    <div class="badge b1" data-float="-0.35"><div class="bob"><img src="assets/logos/claude.png" alt="Claude AI" /></div></div>
-    <div class="badge b4" data-float="-0.25"><div class="bob"><img src="assets/logos/gcloud.png" alt="Google Cloud" /></div></div>
-    <div class="badge b3" data-float="-0.28"><div class="bob"><img src="assets/logos/github.png" alt="GitHub" /></div></div>
-    <div class="badge b5" data-float="-0.42"><div class="bob"><img src="assets/logos/bitcoin.png" alt="Bitcoin" /></div></div>
-    <div class="badge b6" data-float="-0.18"><div class="bob"><img src="assets/logos/video.png" alt="Video" /></div></div>
+    <!-- tools orbit: a slow tilted ring; logos pass behind the photo and come round in front -->
+    <div class="orb" id="orb" aria-hidden="true">
+      <svg class="orb-ring back" id="orbBack"></svg>
+      <svg class="orb-ring front" id="orbFront"></svg>
+      <span class="orb-i"><img src="assets/logos/claude.png" alt="" /><span>Claude</span></span>
+      <span class="orb-i"><img src="assets/logos/codex.png" alt="" /><span>Codex</span></span>
+      <span class="orb-i"><img src="assets/logos/gcloud.png" alt="" /><span>Google Cloud</span></span>
+      <span class="orb-i"><img src="assets/logos/github.png" alt="" /><span>GitHub</span></span>
+      <span class="orb-i"><img src="assets/logos/bitcoin.png" alt="" /><span>Bitcoin</span></span>
+      <span class="orb-i"><img src="assets/logos/video.png" alt="" /><span>Video editing</span></span>
+      <p class="orb-note" id="orbNote"><svg viewBox="0 0 60 40"><path d="M56 34 C40 34 22 28 10 10 M10 10 l1 10 M10 10 l9 3"/></svg>tools I build with</p>
+    </div>
   </div>
   <div class="hero-fade"></div>
 </section>
