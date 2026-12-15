@@ -161,15 +161,8 @@
   const half = Math.ceil(mItems.length / 2), rowA = mItems.slice(0, half), rowB = mItems.slice(half);
   const rowHtml = r => { const h = r.concat(r).map(chip).join(''); return h + h; };
   mq.innerHTML = rowHtml(rowA); $('#marquee2').innerHTML = rowHtml(rowB);
-  // skill cards tilt gently toward the cursor
-  $$('.lx-sg').forEach(card => {
-    card.addEventListener('pointermove', ev => {
-      if (reduce) return; const r = card.getBoundingClientRect();
-      const x = (ev.clientX - r.left) / r.width - 0.5, y = (ev.clientY - r.top) / r.height - 0.5;
-      card.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg'); card.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg');
-    });
-    card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
-  });
+  // bento tiles play their little animations once they come on screen
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); o.disconnect(); } }), { threshold: .2 }).observe($('#lxBento'));
 
   /* ---------- Work grid (tabs) ---------- */
   const work = [
@@ -310,16 +303,38 @@
     abWord.classList.add('swap');
   };
 
-  /* ---------- Mountains: a postcard that turns over ---------- */
-  const pcRun = $('#pcRun'), pcCard = $('#pcCard'), pcBar = $('#pcBar'), pcPol = $('#pcPol'), pcMark = $('#pcMark');
-  const pcLive = () => vw > 900 && !reduce;
-  let pcT = 0, pcPrev = 0;
+  /* ---------- Mountains: a trail climbs the peak as you scroll ---------- */
+  const mtRun = $('#mtRun'), mtStage = $('#mtStage'), mtPath = $('#mtPath'), mtHiker = $('#mtHiker'), mtFlag = $('#mtFlag'), mtSun = $('#mtSun');
+  const mtLen = mtPath.getTotalLength(), mtCamps = $$('#mtCamps li');
+  const mtPt = f => { const q = mtPath.getPointAtLength(mtLen * f); return [q.x / 7, q.y / 5.6]; };   // in % of the stage
+  mtPath.style.strokeDasharray = mtLen;
+  const mtDots = mtCamps.map(li => {
+    const [x, y] = mtPt(+li.dataset.f), d = document.createElement('span');
+    d.className = 'mt-dot'; d.style.left = x + '%'; d.style.top = y + '%'; mtStage.append(d); return d;
+  });
+  // on wide screens each camp card sits beside its point on the trail; on phones they form a list under the mountain
+  const mtPlace = () => mtCamps.forEach(li => {
+    if (vw <= 900) { li.style.cssText = ''; return; }
+    const [x, y] = mtPt(+li.dataset.f), side = li.dataset.side, dy = +(li.dataset.dy || 0);
+    const r = mtStage.getBoundingClientRect(), s = li.parentElement.getBoundingClientRect();
+    const px = r.left - s.left + x / 100 * r.width, py = r.top - s.top + y / 100 * r.height;
+    li.style.top = (side === 'top' ? py - 120 : py - 30 + dy) + 'px';
+    if (side === 'l') { li.style.right = (s.width - px + 22) + 'px'; li.style.left = 'auto'; }
+    else { li.style.left = (px + (side === 'top' ? 24 : 22)) + 'px'; li.style.right = 'auto'; }
+  });
+  let mtT = 0, mtPrev = 0;
+  // take 2 (ticket) and take 3 (signpost)
+  const mbRun = $('#mbRun'), mbPaper = $('#mbPaper'), mbStamp = $('#mbStamp'), mbStub = $('#mbStub'), mbPol = $('#mbPol');
+  const mcRun = $('#mcRun'), mcSticky = $('#mcSticky'), mcScene = $('#mcScene'), mcSun = $('#mcSun'), mcLayers = $$('.mc-layer'), mcBoards = $$('.mc-board');
+  const mcNote = $('#mcNote'), mcPol = $('#mcPol');
+  let mbT = 0, mbPrev = 0;
+  mtPlace(); addEventListener('resize', () => requestAnimationFrame(mtPlace)); document.fonts && document.fonts.ready.then(mtPlace);
 
   /* ---------- Services: one live demo per service ---------- */
   // the list pins beside a stage; scrolling moves through the four services and swaps the demo
   const sxRun = $('#sxRun'), sxItems = $$('.sx-item'), sxScenes = $$('.sx-scene'), sxFill = $('#sxFill'), sxCard = $('#sxCard'), sxTc = $('#sxTc');
   let sxIdx = -1, sxT0 = 0, sxVis = true, sxLoopN = 0;
-  const sxWipe = $('#sxWipe'), sxStage = $('.sx-stage');
+  const sxStage = $('.sx-stage');
   // each demo loops every 9s in three beats that match its three "How I help" steps
   const SX_LOOP = 9000, SX_PH = [0, .3, .62, 1];
   const sxSet = i => {
@@ -327,13 +342,18 @@
     const first = sxIdx < 0; sxIdx = i;
     sxItems.forEach((el, j) => el.classList.toggle('on', j === i));
     sxCard.style.setProperty('--a', getComputedStyle(sxItems[i]).getPropertyValue('--a'));
-    // swap the demo while a colour wipe covers the card
-    const swap = () => { if (sxIdx !== i) return; sxScenes.forEach((el, j) => el.classList.toggle('on', j === i)); sxT0 = performance.now(); sxLoopN = 0; };
+    // the card turns edge-on, the demo swaps while it can't be seen, then it turns back
+    const swap = () => { if (sxIdx !== i) return; sxScenes.forEach((el, j) => { el.classList.toggle('on', j === i); el.classList.remove('fade'); }); sxT0 = performance.now(); sxLoopN = 0; };
     if (first || reduce) return swap();
-    sxT0 = performance.now() + 380; // steps stay empty until the new demo starts
-    sxWipe.dataset.n = '0' + (i + 1);
-    sxWipe.classList.remove('go'); void sxWipe.offsetWidth; sxWipe.classList.add('go');
-    setTimeout(swap, 380);
+    sxT0 = performance.now() + 330; // steps stay empty until the new demo starts
+    clearTimeout(sxCard._fl);
+    sxCard.classList.remove('fl-in', 'fl-cut'); sxCard.classList.add('fl-out'); sxCard.style.setProperty('--fy', '90deg');
+    sxCard._fl = setTimeout(() => {
+      swap();
+      sxCard.classList.replace('fl-out', 'fl-cut'); sxCard.style.setProperty('--fy', '-90deg'); void sxCard.offsetWidth;
+      sxCard.classList.replace('fl-cut', 'fl-in'); sxCard.style.setProperty('--fy', '0deg');
+      sxCard._fl = setTimeout(() => sxCard.classList.remove('fl-in'), 600);
+    }, 330);
   };
   const sxFit = () => sxCard.style.setProperty('--k', (sxCard.clientWidth / 640).toFixed(4));
   sxFit(); addEventListener('resize', sxFit);
@@ -349,8 +369,9 @@
     const n = Math.floor(el / SX_LOOP);
     if (el >= 0 && n !== sxLoopN) { // new loop: replay the demo from its first beat
       sxLoopN = n; const sc = sxScenes[sxIdx];
-      sc.classList.add('rs'); void sc.offsetWidth; sc.classList.remove('rs');
+      sc.classList.add('rs'); void sc.offsetWidth; sc.classList.remove('rs', 'fade');
     }
+    sxScenes[sxIdx].classList.toggle('fade', t > 0.955);
     sxItems[sxIdx].querySelectorAll('.sx-steps li').forEach((li, k) => {
       const a = SX_PH[k], b = SX_PH[k + 1];
       li.classList.toggle('now', t >= a && t < b);
@@ -623,24 +644,50 @@
       }
     }
 
-    // mountains: the postcard turns over as the pinned scene scrolls, then the polaroid slides in
+    // mountains: the trail draws itself up the peak; each camp opens as the walker reaches it
     {
-      const r = pcRun.getBoundingClientRect();
-      if (!pcLive()) {
-        if (pcCard.style.transform) { pcCard.style.transform = ''; pcPol.style.cssText = ''; }
-        pcMark.classList.add('on');
-      } else if (r.top < vh && r.bottom > 0) {
-        const p = clamp(-r.top / (r.height - vh));
-        const x = clamp((p - 0.16) / 0.46), goal = x * x * x * (x * (x * 6 - 15) + 10);
-        const now = performance.now(), k = 1 - Math.pow(0.88, Math.min(64, now - (pcPrev || now - 16.7)) / 16.7); pcPrev = now;
-        pcT += (goal - pcT) * k; if (Math.abs(goal - pcT) > 0.0005) req(); else pcT = goal;
-        const lift = Math.sin(pcT * Math.PI), enter = clamp((vh - r.top) / vh);
-        pcCard.style.transform = `translate3d(0,${((1 - enter) * 60).toFixed(1)}px,${(lift * 90).toFixed(1)}px) rotateY(${(pcT * 180).toFixed(2)}deg) rotateZ(${(-3 + pcT * 5).toFixed(2)}deg) rotateX(${(lift * 6).toFixed(2)}deg)`;
-        pcBar.style.transform = `scaleX(${pcT.toFixed(3)})`;
-        const q = clamp((p - 0.66) / 0.2);
-        pcPol.style.opacity = q.toFixed(3);
-        pcPol.style.transform = `translate3d(${((1 - q) * -50).toFixed(1)}px,${((1 - q) * -70).toFixed(1)}px,0) rotate(${(-18 + q * 8).toFixed(2)}deg)`;
-        pcMark.classList.toggle('on', pcT > 0.97);
+      const r = mtRun.getBoundingClientRect();
+      if (r.top < vh && r.bottom > 0) {
+        const p = vw > 900 ? clamp(-r.top / (r.height - vh)) : clamp((vh * 0.75 - mtStage.getBoundingClientRect().top) / (mtStage.offsetHeight + vh * 0.3));
+        const goal = reduce ? 1 : clamp((p - 0.05) / 0.8);
+        const now = performance.now(), k = 1 - Math.pow(0.88, Math.min(64, now - (mtPrev || now - 16.7)) / 16.7); mtPrev = now;
+        mtT += (goal - mtT) * k; if (Math.abs(goal - mtT) > 0.0005) req(); else mtT = goal;
+        mtPath.style.strokeDashoffset = (mtLen * (1 - mtT)).toFixed(1);
+        const [x, y] = mtPt(mtT); mtHiker.style.left = x + '%'; mtHiker.style.top = y + '%';
+        mtCamps.forEach((li, i) => { const on = mtT >= li.dataset.f - 0.005; li.classList.toggle('on', on); mtDots[i].classList.toggle('on', on); });
+        mtFlag.classList.toggle('on', mtT > 0.99);
+        mtSun.setAttribute('cy', (320 - mtT * 230).toFixed(1));
+      }
+    }
+
+    // mountains, take 2: the ticket prints out of the slot, is stamped, and the host's stub tears off
+    {
+      const r = mbRun.getBoundingClientRect();
+      if (vw <= 900 || reduce) { mbStamp.classList.add('on'); mbPol.classList.add('on'); }
+      else if (r.top < vh && r.bottom > 0) {
+        const p = clamp(-r.top / (r.height - vh)), goal = clamp((p - 0.04) / 0.42);
+        const now = performance.now(), k = 1 - Math.pow(0.88, Math.min(64, now - (mbPrev || now - 16.7)) / 16.7); mbPrev = now;
+        mbT += (goal - mbT) * k; if (Math.abs(goal - mbT) > 0.0005) req(); else mbT = goal;
+        mbPaper.style.transform = `translateY(${(-100 + (1 - Math.pow(1 - mbT, 3)) * 100).toFixed(2)}%)`;
+        mbPol.classList.toggle('on', p > 0.5);
+        mbStamp.classList.toggle('on', p > 0.62);
+        mbStub.classList.toggle('torn', p > 0.8);
+      }
+    }
+
+    // mountains, take 3: hill layers rise, the sky warms, and the signpost fills up board by board
+    {
+      const r = mcRun.getBoundingClientRect();
+      if (r.top < vh && r.bottom > 0) {
+        const sr = mcScene.getBoundingClientRect();
+        const p = reduce ? 1 : vw > 900 ? clamp(-r.top / (r.height - vh)) : clamp((vh * 0.95 - sr.top) / (sr.height * 0.9));
+        mcLayers.forEach(l => l.style.transform = `translateY(${((1 - p) * l.dataset.k * 0.6).toFixed(1)}px)`);
+        mcSun.style.translate = `0 ${(p * (vw > 900 ? 26 : 12)).toFixed(2)}vh`;
+        const c0 = [246, 199, 156], c1 = [240, 160, 112];
+        mcSticky.style.setProperty('--sky', `rgb(${c0.map((v, i) => Math.round(v + (c1[i] - v) * p))})`);
+        mcBoards.forEach((b, i) => b.classList.toggle('on', p > 0.12 + i * 0.12));
+        mcNote.classList.toggle('on', vw <= 900 || p > 0.5);
+        mcPol.classList.toggle('on', vw <= 900 || p > 0.7);
       }
     }
 
@@ -674,4 +721,42 @@
   addEventListener('scroll', req, { passive: true });
   addEventListener('resize', () => { vh = innerHeight; vw = innerWidth; req(); });
   frame();
+})();
+
+/* ---------- closing section: say hello ---------- */
+(() => {
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const reduceCta = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let prog = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
+  const sd = document.getElementById('contact'), words = [...sd.querySelectorAll('.sd-h1 span,.sd-h2 span')], me = sd.querySelector('.sd-me');
+  const bubs = [...sd.querySelectorAll('.bub')], who = sd.querySelector('.bub-who'), cta = sd.querySelector('.sd-cta');
+  const tick = () => {
+    // D: words, then the photo, then the chat, then the button
+    const p = prog(sd);
+    // the heading arrives while the section scrolls into view, so it is complete once it pins (and after the nav jump)
+    const pe = reduceCta ? 1 : clamp(1 - sd.getBoundingClientRect().top / innerHeight);
+    // first line on arrival, the script line once the photo is up
+    words.forEach((w, i) => w.style.setProperty('--a', (i < 2 ? clamp((pe - .3 - i * .1) / .3) : clamp((p - .26 - (i - 2) * .05) / .08)).toFixed(3)));
+    me.style.setProperty('--m', (1 - Math.pow(1 - clamp((p - .1) / .3), 3)).toFixed(3));
+    who.classList.toggle('on', p > .4);
+    bubs.forEach((b, i) => b.classList.toggle('on', i < 3 ? p > .42 + i * .1 : p > .42 && p < .72));
+    bubs[3].style.display = p > .72 ? 'none' : '';
+    cta.classList.toggle('on', p > .72);
+    busy = false;
+  };
+  // only runs while scrolling; reduced motion shows the end state
+  let busy = false;
+  const go = () => { if (!busy) { busy = true; requestAnimationFrame(tick); } };
+  if (reduceCta) prog = () => 1;
+  addEventListener('scroll', go, { passive: true }); addEventListener('resize', go); tick();
+})();
+
+/* ---------- footer: name rises in, live India time ---------- */
+(() => {
+  const name = document.getElementById('ftName'), clock = document.getElementById('ftClock');
+  if (!name) return;
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { name.classList.add('in'); o.disconnect(); } }), { threshold: .3 }).observe(name);
+  const fmt = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
+  const tickClock = () => { clock.textContent = fmt.format(new Date()); };
+  tickClock(); setInterval(tickClock, 20000);
 })();
