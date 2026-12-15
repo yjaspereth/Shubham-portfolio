@@ -315,6 +315,69 @@
   const pcLive = () => vw > 900 && !reduce;
   let pcT = 0, pcPrev = 0;
 
+  /* ---------- Services: one live demo per service ---------- */
+  // the list pins beside a stage; scrolling moves through the four services and swaps the demo
+  const sxRun = $('#sxRun'), sxItems = $$('.sx-item'), sxScenes = $$('.sx-scene'), sxFill = $('#sxFill'), sxCard = $('#sxCard'), sxTc = $('#sxTc');
+  let sxIdx = -1, sxT0 = 0, sxVis = true, sxLoopN = 0;
+  const sxWipe = $('#sxWipe'), sxStage = $('.sx-stage');
+  // each demo loops every 9s in three beats that match its three "How I help" steps
+  const SX_LOOP = 9000, SX_PH = [0, .3, .62, 1];
+  const sxSet = i => {
+    if (i === sxIdx) return;
+    const first = sxIdx < 0; sxIdx = i;
+    sxItems.forEach((el, j) => el.classList.toggle('on', j === i));
+    sxCard.style.setProperty('--a', getComputedStyle(sxItems[i]).getPropertyValue('--a'));
+    // swap the demo while a colour wipe covers the card
+    const swap = () => { if (sxIdx !== i) return; sxScenes.forEach((el, j) => el.classList.toggle('on', j === i)); sxT0 = performance.now(); sxLoopN = 0; };
+    if (first || reduce) return swap();
+    sxT0 = performance.now() + 380; // steps stay empty until the new demo starts
+    sxWipe.dataset.n = '0' + (i + 1);
+    sxWipe.classList.remove('go'); void sxWipe.offsetWidth; sxWipe.classList.add('go');
+    setTimeout(swap, 380);
+  };
+  const sxFit = () => sxCard.style.setProperty('--k', (sxCard.clientWidth / 640).toFixed(4));
+  sxFit(); addEventListener('resize', sxFit);
+  $$('#sxWave i').forEach((b, i) => b.style.height = (18 + Math.abs(Math.sin(i * 0.7) * 50 + Math.sin(i * 2.3) * 28)).toFixed(0) + '%');
+  $$('.sx-t').forEach(b => b.addEventListener('click', () => {
+    const top = sxRun.getBoundingClientRect().top + scrollY, run = sxRun.offsetHeight - innerHeight;
+    scrollTo({ top: top + run * (+b.dataset.i + 0.5) / 4, behavior: 'smooth' });
+  }));
+  // the steps fill and tick in time with the demo; the video demo also runs a timecode
+  setInterval(() => {
+    if (!sxVis || sxIdx < 0) return;
+    const el = performance.now() - sxT0, ms = el < 0 ? -1 : el % SX_LOOP, t = ms / SX_LOOP;
+    const n = Math.floor(el / SX_LOOP);
+    if (el >= 0 && n !== sxLoopN) { // new loop: replay the demo from its first beat
+      sxLoopN = n; const sc = sxScenes[sxIdx];
+      sc.classList.add('rs'); void sc.offsetWidth; sc.classList.remove('rs');
+    }
+    sxItems[sxIdx].querySelectorAll('.sx-steps li').forEach((li, k) => {
+      const a = SX_PH[k], b = SX_PH[k + 1];
+      li.classList.toggle('now', t >= a && t < b);
+      li.classList.toggle('done', t >= b);
+    });
+    if (sxIdx === 2 && ms >= 0) {
+      const f = Math.floor(ms / 40), p2 = n => String(n).padStart(2, '0');
+      sxTc.textContent = `00:00:${p2(Math.floor(f / 25) % 60)}:${p2(f % 25)}`;
+    }
+  }, 50);
+  // the card leans toward the pointer, with a soft glare
+  if (!reduce && matchMedia('(hover: hover) and (min-width: 901px)').matches) {
+    sxStage.addEventListener('pointermove', ev => {
+      const r = sxCard.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+      sxCard.style.setProperty('--ry', ((x - .5) * 9).toFixed(2) + 'deg');
+      sxCard.style.setProperty('--rx', ((.5 - y) * 7).toFixed(2) + 'deg');
+      sxCard.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+      sxCard.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      sxCard.classList.add('tilt');
+    });
+    sxStage.addEventListener('pointerleave', () => {
+      sxCard.style.setProperty('--rx', '0deg'); sxCard.style.setProperty('--ry', '0deg');
+      sxCard.classList.remove('tilt');
+    });
+  }
+  sxSet(0);
+
   /* ---------- Reveal on view ---------- */
   // handled by the reversible reveal in the scroll engine (revealCheck)
 
@@ -337,7 +400,6 @@
   /* ---------- Scroll engine ---------- */
   const bgSections = $$('[data-bg]');
   const heroName = $('.hero-name'), heroImg = $('.hero-img'), badges = $$('.badge');
-  const services = $('#services'), svcCards = $$('.svc-card');
   const archive = $('.archive'), arNow = $('#arNow');
   const toolkit = $('#toolkit');
   const beyond = $('.beyond'), btA = $('.bt-a'), btB = $('.bt-b');
@@ -424,14 +486,17 @@
     introFoot.classList.toggle('show', ip > 0.8);
     introBar.style.width = (ip * 100).toFixed(1) + '%';
 
-    // service cards fan-in
-    const sp = clamp(through(services) * 2.6 - 0.3);
-    svcCards.forEach((c, i) => {
-      const off = (1 - sp);
-      const dir = i - 1.5;
-      c.style.transform = `translate(${dir * off * -60}px, ${off * 260}px) rotate(calc(var(--r) + ${dir * off * 22}deg))`;
-      c.style.opacity = clamp(sp * 1.6);
-    });
+
+    // services: the scroll position picks the service; the rail fills as you go
+    {
+      const r = sxRun.getBoundingClientRect();
+      sxVis = r.top < vh && r.bottom > 0;
+      if (sxVis) {
+        const p = clamp(-r.top / (r.height - vh));
+        sxSet(Math.min(3, Math.floor(p * 4)));
+        sxFill.style.transform = `scaleY(${p.toFixed(4)})`;
+      }
+    }
 
     // archive: the drawer glides sideways (eased toward the scroll position) and pauses on each file;
     // the file at the centre opens
