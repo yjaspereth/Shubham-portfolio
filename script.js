@@ -52,8 +52,9 @@
     { t: 'Sparsham', type: 'Client Work', stamp: 'Delivered', sc: '#16a34a', d: 'Autism & child development clinic in Munger & Khagaria: website, SEO & digital presence.', chips: ['Website', 'Healthcare UX', 'SEO'], g: 'linear-gradient(150deg,#38bdf8,#1e3a8a)', glyph: '✦', url: 'sparshamautismclinic.xyz', link: 'https://sparshamautismclinic.xyz', img: 'assets/projects/sparsham.jpg', go: 'client' },
     { t: 'NoobLab', type: 'Own Agency', stamp: 'Founder', sc: '#ff6a13', d: 'Creative technology & digital growth agency. Experiment. Create. Deliver.', chips: ['Brand', 'Pricing', 'Pitching'], g: 'linear-gradient(150deg,#1a1a1a,#ff6a13)', glyph: '◆', url: 'nooblab.in', link: 'https://nooblab.in', img: 'assets/projects/nooblab.jpg', go: 'venture' },
     { t: 'Chaiti Durga Puja', type: 'Shoot & Edit', stamp: 'Delivered', sc: '#16a34a', d: '10 days of Chaitra Navratri coverage every year, shot & edited.', chips: ['Shoot', 'Edit', 'Reels'], g: 'linear-gradient(150deg,#ffcc00,#c2185b)', glyph: '▶', url: 'instagram.com/chaitidurgasarisab', link: 'https://www.instagram.com/chaitidurgasarisab/', img: 'assets/insta-500k.jpg', tall: true, go: '#video' },
-    { t: 'Chaiobar', type: 'Website Project', stamp: 'Website Build', sc: '#7c3aed', d: 'Food & beverage ordering platform: frontend, UI/UX and ordering flow.', chips: ['Frontend', 'UI/UX', 'Supabase'], g: 'linear-gradient(150deg,#c87533,#4a2410)', glyph: '☕', url: 'chaiobar', go: 'concept' },
+    { t: 'Chaiobar', type: 'App Build', stamp: 'Built', sc: '#7c3aed', d: 'Food & beverage ordering app I built: frontend, UI/UX and ordering flow. Not delivered to a client; the build is still with me.', chips: ['Frontend', 'UI/UX', 'Supabase'], g: 'linear-gradient(150deg,#c87533,#4a2410)', glyph: '☕', url: 'chaiobar', go: 'concept' },
     { t: 'AVI THE GYM', type: 'Product Concept', stamp: 'Concept', sc: '#7c3aed', d: 'Gym website & membership platform for a 5,500 sq. ft. gym in Sarisab.', chips: ['Product', 'Membership', 'UX Flows'], g: 'linear-gradient(150deg,#1b1b1b,#9bb800)', glyph: '⚡', url: 'avithegym', go: 'concept' },
+    { t: 'The Royal Orchard', type: 'Landing Page Concept', stamp: 'Concept', sc: '#7c3aed', d: 'Website landing page design for a premium hotel in Kasol.', chips: ['Landing Page', 'Hospitality', 'UI/UX'], g: 'linear-gradient(150deg,#1f3d2b,#c9a24a)', glyph: '🍃', url: 'royalorchard', go: 'concept' },
   ];
   const arTrack = $('#arTrack');
   const hrefOf = a => a.go.startsWith('#') ? a.go : '#workGrid';
@@ -178,10 +179,14 @@
       sub: 'Creative Technology & Digital Growth Agency, "Experiment. Create. Deliver."',
       body: 'Built the brand identity, service packages, pricing strategy, proposals and quotations. Pitch to clients and handle communication, project cost and profit calculations, and team profit-sharing. Services: websites, UI/UX, SEO, social media, AI solutions, video and branding.',
       chips: ['Brand Identity', 'Pricing', 'Client Pitching', 'Proposals', 'Agency Ops'], link: 'https://nooblab.in', linkText: 'nooblab.in' },
-    { cat: 'concept', title: 'Chaiobar', tag: 'Website Project', cover: 'linear-gradient(135deg,#c87533,#4a2410)', glyph: '☕',
-      sub: 'Food & beverage ordering platform',
-      body: 'Frontend development, UI/UX and layout planning, online ordering experience, search interface with transparency effects. Planned Supabase backend integration, mobile-number authentication, admin panel requirements and payment gateway integration.',
+    { cat: 'concept', title: 'Chaiobar', tag: 'App Build', cover: 'linear-gradient(135deg,#c87533,#4a2410)', glyph: '☕',
+      sub: 'Food & beverage ordering app',
+      body: 'An app I built and still have, though it was never delivered to a client. Frontend development, UI/UX and layout planning, online ordering experience, search interface with transparency effects. Planned Supabase backend integration, mobile-number authentication, admin panel requirements and payment gateway integration.',
       chips: ['Frontend', 'UI/UX', 'Supabase', 'Antigravity', 'Ordering Flow'] },
+    { cat: 'concept', title: 'The Royal Orchard', tag: 'Landing Page Concept', cover: 'linear-gradient(135deg,#1f3d2b,#c9a24a)', glyph: '🍃',
+      sub: 'Premium hotel in Kasol',
+      body: 'Website landing page design for a premium hotel in Kasol. Concept stage: a landing page planned mobile first to present the stay and make booking enquiries easy.',
+      chips: ['Landing Page', 'Hospitality', 'UI/UX'] },
     { cat: 'concept', title: 'AVI THE GYM', tag: 'Product Concept', cover: 'linear-gradient(135deg,#1b1b1b,#7c8f00)', glyph: '⚡',
       sub: '5,500 sq. ft. gym in Sarisab, Benipatti',
       body: 'Gym website and membership platform: monthly/quarterly/half-yearly/yearly plans, membership expiry notifications, a fitness streak system, weight calculator, veg & non-veg protein recommendations, and admin & user experience planning.',
@@ -192,7 +197,7 @@
   const rgRing = $('#rgRing'), rgDetail = $('#rgDetail'), rgMob = $('#rgMob');
   const shots = { 'Bright Petals': 'assets/projects/brightpetals.jpg', 'Sparsham': 'assets/projects/sparsham.jpg', 'NoobLab': 'assets/projects/nooblab.jpg' };
   const urls = { 'Bright Petals': 'brightpetals.in', 'Sparsham': 'sparshamautismclinic.xyz', 'NoobLab': 'nooblab.in' };
-  const stateOf = w => /Delivered/.test(w.tag) ? ['#22c55e', 'Delivered'] : /Founder/.test(w.tag) ? ['#ff6a13', 'Founder'] : /Website Project/.test(w.tag) ? ['#d6c3a8', 'Website build'] : ['#d6c3a8', 'Concept'];
+  const stateOf = w => /Delivered/.test(w.tag) ? ['#22c55e', 'Delivered'] : /Founder/.test(w.tag) ? ['#ff6a13', 'Founder'] : /App Build/.test(w.tag) ? ['#d6c3a8', 'App built'] : ['#d6c3a8', 'Concept'];
   const WN = work.length, pad2 = i => String(i + 1).padStart(2, '0');
   $('#accTotal').textContent = String(WN).padStart(2, '0');
   accWrap.style.setProperty('--n', WN);
