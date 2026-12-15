@@ -922,9 +922,10 @@ a:hover .arrow,button:hover .arrow{transform:translate(2px,-2px) rotate(0deg)}
 .bx-tl li:nth-child(2){margin-left:14%}.bx-tl li:nth-child(3){margin-left:6%}.bx-tl li:nth-child(4){margin-left:24%}
 .bx-tl li:hover{filter:brightness(1.15)}
 .bx-wave{height:16px;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55) 1.2px,transparent 1.6px) 0 50%/6px 100% repeat-x;mask:linear-gradient(90deg,#000,#000);opacity:.5}
-.bx-head{position:absolute;top:-4px;bottom:0;left:0;width:2px;background:#ff6a13;box-shadow:0 0 12px #ff6a13;animation:bxPlay 6s linear infinite}
+.bx-head{position:absolute;top:-4px;bottom:0;left:0;right:0;pointer-events:none;animation:bxPlay 6s linear infinite}
+.bx-head::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:#ff6a13;box-shadow:0 0 12px #ff6a13}
 .bx-head::before{content:"";position:absolute;left:-5px;top:-2px;width:12px;height:10px;border-radius:2px;background:#ff6a13}
-@keyframes bxPlay{to{left:100%}}
+@keyframes bxPlay{from{transform:translateX(0)}to{transform:translateX(100%)}}
 /* 04 growth: a line that climbs */
 .bx-gro{background:#eef6ee}
 .bx-chart{position:absolute;left:0;right:0;top:34%;width:100%;height:30%}
@@ -1289,9 +1290,33 @@ a:hover .arrow,button:hover .arrow{transform:translate(2px,-2px) rotate(0deg)}
 /* closing section, phones */
 @media (max-width:900px){
     .sd-h1{top:12vh;font-size:15vw}.sd-h2{bottom:auto;top:calc(12vh + 14vw);font-size:13vw}
-    .sd-me{height:58vh}
-    .sd-chat{left:auto;right:4vw;top:auto;bottom:24vh;width:58vw}
-    .bub{font-size:.8rem;padding:9px 12px}
-    .sd-cta{right:auto;left:0;right:0;top:auto;bottom:4vh;align-items:center;text-align:center}
+    /* phone: photo on the left, chat on the right, button below; nothing covers the face */
+    .sd-st{height:100svh}
+    .sd-st{--ph:min(57svh,128vw)}
+    .sd-me{left:27%;bottom:12svh;height:var(--ph)}
+    .sd-chat{left:47vw;right:4vw;top:auto;bottom:calc(12svh + var(--ph) * .2);width:auto;gap:8px}
+    .bub-who{display:none}
+    .bub{font-size:.78rem;padding:9px 12px;border-radius:16px 16px 16px 5px}
+    .sd-cta{right:auto;left:0;right:0;top:auto;bottom:max(3svh,16px);align-items:center;text-align:center;gap:8px}
+    .sd-btn{font-size:1rem;padding:.5rem .5rem .5rem 1.4rem}.sd-btn i{width:40px;height:40px}
     .sd-cta p{display:none}
   }
+
+/* ===== smoothness ===== */
+/* looping animations sleep while their section is off screen */
+.zz-off,.zz-off *,.zz-off *::before,.zz-off *::after{animation-play-state:paused!important}
+@media (max-width:900px){
+  /* phones: no live blur behind glass, no filters on things that move, no endless 3D sway */
+  .stk-mini{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.88)}
+  .stk-panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.95)}
+  .hero-intro{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(236,227,214,.95)}
+  .reel-foot,.v-lt,.ar-legend li{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .reel-foot{background:rgba(20,12,8,.88)}.v-lt{background:rgba(0,0,0,.72)}
+  .hero-img,.mc-layer,.mc-sun,.mb-paper,.mt-hiker{will-change:transform}.sd-me{will-change:translate}
+  .sd-me{filter:none}.sd-h2{text-shadow:none}
+  .bx-coin{filter:none}
+  .pw-logo{filter:none}
+  .acc-bg{filter:grayscale(.2) saturate(1.2);transition:opacity .6s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+  .sx-sway{animation:none;transform:rotateX(7deg) rotateY(-6deg)}
+  .bx-t{transition-duration:.5s,.6s,.4s}
+}

@@ -516,7 +516,7 @@
     // hero parallax
     if (y < vh * 1.2) {
       heroName.style.transform = `translate(-50%, ${y * 0.35}px)`;
-      heroImg.style.transform = `translateY(${y * 0.08}px) scale(${1 + y / vh * 0.05})`;
+      heroImg.style.transform = vw > 900 ? `translateY(${y * 0.08}px) scale(${1 + y / vh * 0.05})` : `translate3d(0,${(y * 0.08).toFixed(1)}px,0)`;
     }
 
     // intro: pinned while words fill in, keywords highlight, icons pop
@@ -759,4 +759,11 @@
   const fmt = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
   const tickClock = () => { clock.textContent = fmt.format(new Date()); };
   tickClock(); setInterval(tickClock, 20000);
+})();
+
+/* ---------- smoothness: looping animations sleep while their section is off screen ---------- */
+(() => {
+  const parts = [...document.querySelectorAll('main > *, footer')];
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('zz-off', !e.isIntersecting)), { rootMargin: '150px 0px' });
+  parts.forEach(p => io.observe(p));
 })();
