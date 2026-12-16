@@ -142,6 +142,39 @@
   let kbTyped = '';
   const kbSet = txt => { if (txt !== kbTyped) { kbTyped = txt; kbType.textContent = txt; } };
 
+  // key click sound, made with Web Audio (no file). Browsers only allow sound after the visitor
+  // has tapped, clicked or pressed a key once, so it switches on at the first interaction.
+  const kbSnd = $('#kbSnd');
+  let kbAC = null, kbOn = localStorage.getItem('kbSound') !== 'off', kbLast = 0;
+  const kbShowSnd = () => { kbSnd.setAttribute('aria-pressed', kbOn); kbSnd.lastElementChild.textContent = kbOn ? 'sound on' : 'sound off'; };
+  kbShowSnd();
+  const kbUnlock = () => {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    if (!kbAC) {
+      kbAC = new AC();
+      const s = kbAC.createBufferSource(); s.buffer = kbAC.createBuffer(1, 1, 22050); s.connect(kbAC.destination); s.start(0);
+    }
+    if (kbAC.state !== 'running') kbAC.resume();
+  };
+  ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, kbUnlock, { passive: true }));
+  kbSnd.addEventListener('click', () => { kbOn = !kbOn; localStorage.setItem('kbSound', kbOn ? 'on' : 'off'); kbShowSnd(); if (kbOn) { kbUnlock(); kbClick(1); } });
+  // a soft "tock": two rounded sine tones (no noise), short and gentle; at most ~6 a second.
+  // pitched where laptop and phone speakers can actually play it
+  const kbTone = (t, f, vol, dur) => {
+    const o = kbAC.createOscillator(), g = kbAC.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.8, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(kbAC.destination); o.start(t); o.stop(t + dur + 0.01);
+  };
+  const kbClick = (force) => {
+    if (!kbOn || !kbAC) return;
+    if (kbAC.state !== 'running') { kbAC.resume(); return; }
+    const now = performance.now(); if (!force && now - kbLast < 160) return; kbLast = now;
+    const t = kbAC.currentTime + 0.005, j = Math.random() * 60;
+    kbTone(t, 1050 + j, 0.22, 0.06);        // body
+    kbTone(t, 2300 + j * 2, 0.09, 0.025);   // soft top
+  };
+
   // tool chips reused by the marquee below
   const tools = [
     ['Antigravity', '#0b0b0b', '#fff'], ['Supabase', '#1c1c1c', '#3ecf8e'], ['VS Code', '#0065a9', '#fff'],
@@ -623,7 +656,9 @@
       const cur = Math.min(N - 1, Math.floor(tt)), part = tt - Math.floor(tt);
       kbKeys.forEach((k, i) => {
         k.classList.toggle('lit', i < tt);
-        k.classList.toggle('down', tt < N && i === cur && part < 0.55);
+        const dn = tt < N && i === cur && part < 0.55;
+        if (dn && !k.classList.contains('down')) kbClick();   // click as each key goes down
+        k.classList.toggle('down', dn);
       });
       kb.classList.toggle('done', tt >= N);
       if (tt <= 0) kbSet('');
